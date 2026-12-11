@@ -2,6 +2,11 @@
 
 React wrapper for the [WiseTrack Web SDK](https://www.npmjs.com/package/wisetrack). It provides a provider component to initialize the SDK, hooks for tracking events and screens, and re-exports the full WiseTrack TypeScript API so you can import everything from one package.
 
+![npm version](https://img.shields.io/npm/v/wisetrack-react)
+![npm downloads](https://img.shields.io/npm/dm/wisetrack-react)
+![bundle size](https://img.shields.io/bundlephobia/minzip/wisetrack-react)
+![license](https://img.shields.io/npm/l/wisetrack-react)
+
 ## Features
 
 - `WiseTrackProvider` — initializes the SDK once and exposes its status via context
@@ -44,7 +49,7 @@ createRoot(document.getElementById("root")!).render(
     }}
   >
     <App />
-  </WiseTrackProvider>,
+  </WiseTrackProvider>
 );
 ```
 
@@ -124,7 +129,7 @@ import { WiseTrackProvider } from "wisetrack-react";
   ]}
 >
   <App />
-</WiseTrackProvider>
+</WiseTrackProvider>;
 ```
 
 Patterns are tested in insertion order and the first match wins. Anything you add with `wiseTrack.addScreenDataProvider` inside `onBeforeInit` is registered first, so it takes priority over this list when both match. Keep each `RegExp` stable across renders.
@@ -140,7 +145,11 @@ import { useTrackOnMount } from "wisetrack-react";
 
 function CheckoutModal() {
   useTrackOnMount((t) =>
-    t.trackScreen({ name: "checkout_modal", type: "dialog", displayName: "Checkout" }),
+    t.trackScreen({
+      name: "checkout_modal",
+      type: "dialog",
+      displayName: "Checkout",
+    })
   );
 }
 ```
@@ -152,7 +161,7 @@ import { useTrackOnUnmount } from "wisetrack-react";
 
 function TimerSession({ sessionId }: { sessionId: string }) {
   useTrackOnUnmount((t) =>
-    t.trackEvent("session_ended", { session_id: sessionId }),
+    t.trackEvent("session_ended", { session_id: sessionId })
   );
 }
 ```
@@ -169,10 +178,14 @@ function UpsellModal({ open }: { open: boolean }) {
   useTrackOnChange(
     (t) => {
       if (!open) return;
-      t.trackScreen({ name: "upsell_modal", type: "dialog", displayName: "Upsell" });
+      t.trackScreen({
+        name: "upsell_modal",
+        type: "dialog",
+        displayName: "Upsell",
+      });
     },
     [open],
-    { fireOnMount: true },
+    { fireOnMount: true }
   );
 
   return open ? <div role="dialog">…</div> : null;
@@ -185,7 +198,7 @@ function UpsellModal({ open }: { open: boolean }) {
 function ProductPage({ productId }: { productId: string }) {
   useTrackOnChange(
     (t) => t.trackEvent("product_switched", { product_id: productId }),
-    [productId],
+    [productId]
   );
 }
 ```
@@ -253,13 +266,20 @@ The published build starts with `"use client"`. In the App Router, define SDK co
 "use client";
 
 import type { ReactNode } from "react";
-import { WiseTrackProvider, WTUserEnvironment, type ScreenDataProvider } from "wisetrack-react";
+import {
+  WiseTrackProvider,
+  WTUserEnvironment,
+  type ScreenDataProvider,
+} from "wisetrack-react";
 
 const screenDataProviders = [
-  [/^\/products\/([^/]+)/, (_url, match) => ({
-    name: "product_detail",
-    params: { product_id: match[1] },
-  })],
+  [
+    /^\/products\/([^/]+)/,
+    (_url, match) => ({
+      name: "product_detail",
+      params: { product_id: match[1] },
+    }),
+  ],
 ] satisfies readonly ScreenDataProvider[];
 
 export default function Providers({ children }: { children: ReactNode }) {
@@ -288,7 +308,13 @@ import type { ReactNode } from "react";
 import Providers from "./providers";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><Providers>{children}</Providers></body></html>;
+  return (
+    <html lang="en">
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
 }
 ```
 
@@ -306,12 +332,12 @@ Global consent is `wiseTrack.setEnabled(false)` and `wiseTrack.setEnabled(true)`
 
 The SDK drops an event or screen that fails validation, logs the reason, and still resolves the tracking promise. Limits in SDK 2.2:
 
-| Field | Max length |
-| --- | --- |
-| Event name | 50 |
-| Screen name | 150 |
-| Param key | 50 |
-| Param value | 100 |
+| Field       | Max length |
+| ----------- | ---------- |
+| Event name  | 50         |
+| Screen name | 150        |
+| Param key   | 50         |
+| Param value | 100        |
 
 Quotes and other characters the SDK treats as unsafe are rejected the same way: nothing is sent, and the promise still resolves.
 
@@ -354,16 +380,16 @@ See the SDK README for [configuration options](https://github.com/wisetrack-io/w
 
 ### `<WiseTrackProvider>`
 
-| Prop | Type | Description |
-| --- | --- | --- |
-| `config` | `WiseTrackProviderConfig` | SDK init config (`appFrameWork` optional, defaults to `"react"`). Read once on mount. |
-| `onBeforeInit` | `(config: WTInitialConfig) => void \| Promise<void>` | Called right before init, with the resolved config. Init waits for a returned promise. A throw or rejection skips init and calls `onError`. |
-| `screenDataProviders` | `readonly [RegExp, WTScreenDataProviderCallback][]` | Names automatic URL screens. Registered after `onBeforeInit` and before `init()`. First match wins. |
-| `onDeeplink` | `(uri: string, isDeferred: boolean) => void` | Deeplink listener attached before `init()`. One delivery per page load. A link from an `init()` that finished before mount is delivered once when the listener attaches. A URL left in storage is not replayed. Replaces any listener set in `onBeforeInit` or at module scope. |
-| `onInitialized` | `() => void` | Called once when initialization succeeds. StrictMode does not call it again. |
-| `onError` | `(error: Error) => void` | Called when initialization fails. |
-| `getDefaultParams` | `(scope, data) => Record<string, WTParam \| undefined> \| undefined \| Promise<...>` | Resolves default params per tracking scope at track-time. `undefined` values are stripped. If this throws, the event is still sent without those defaults. May be async. Per-call params override these. |
-| `children` | `ReactNode` | Your app. |
+| Prop                  | Type                                                                                 | Description                                                                                                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config`              | `WiseTrackProviderConfig`                                                            | SDK init config (`appFrameWork` optional, defaults to `"react"`). Read once on mount.                                                                                                                                                                                           |
+| `onBeforeInit`        | `(config: WTInitialConfig) => void \| Promise<void>`                                 | Called right before init, with the resolved config. Init waits for a returned promise. A throw or rejection skips init and calls `onError`.                                                                                                                                     |
+| `screenDataProviders` | `readonly [RegExp, WTScreenDataProviderCallback][]`                                  | Names automatic URL screens. Registered after `onBeforeInit` and before `init()`. First match wins.                                                                                                                                                                             |
+| `onDeeplink`          | `(uri: string, isDeferred: boolean) => void`                                         | Deeplink listener attached before `init()`. One delivery per page load. A link from an `init()` that finished before mount is delivered once when the listener attaches. A URL left in storage is not replayed. Replaces any listener set in `onBeforeInit` or at module scope. |
+| `onInitialized`       | `() => void`                                                                         | Called once when initialization succeeds. StrictMode does not call it again.                                                                                                                                                                                                    |
+| `onError`             | `(error: Error) => void`                                                             | Called when initialization fails.                                                                                                                                                                                                                                               |
+| `getDefaultParams`    | `(scope, data) => Record<string, WTParam \| undefined> \| undefined \| Promise<...>` | Resolves default params per tracking scope at track-time. `undefined` values are stripped. If this throws, the event is still sent without those defaults. May be async. Per-call params override these.                                                                        |
+| `children`            | `ReactNode`                                                                          | Your app.                                                                                                                                                                                                                                                                       |
 
 ### Hooks
 
