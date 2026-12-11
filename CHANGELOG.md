@@ -2,6 +2,11 @@
 
 The major version matches the `wisetrack` major this package supports. Minor and patch releases are changes to the React wrapper. `2.1.0` can ship without a new SDK release.
 
+## 2.1.0
+
+- Support for the diagnostics features of `wisetrack` 2.4.0.
+- Documentation updates.
+
 ## 2.0.0
 
 First stable release. Requires `wisetrack` ^2.3.0 and React 18 or newer.
