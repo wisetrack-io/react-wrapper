@@ -1,6 +1,6 @@
 {
   "name": "wisetrack-react",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "type": "module",
   "description": "Official React wrapper for the WiseTrack Web SDK — provider, hooks, and full TypeScript types.",
   "license": "MIT",

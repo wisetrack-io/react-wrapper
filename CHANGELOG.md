@@ -1,6 +1,10 @@
 # Changelog
 
-The major version matches the `wisetrack` major this package supports. Minor and patch releases are changes to the React wrapper. `2.1.0` can ship without a new SDK release.
+The major version matches the `wisetrack` major this package supports. Minor and patch releases are changes to the React wrapper. `2.1.1` can ship without a new SDK release.
+
+## 2.1.1
+
+- Support for new features of `wisetrack` 2.5.1.
 
 ## 2.1.0
 
